@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: member-mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_DATABASE: member_system
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: ./backend
+    container_name: member-backend
+    restart: always
+    environment:
+      PORT: 5000
+      MONGODB_URI: mongodb://mongodb:27017/member_system
+      JWT_SECRET: your_jwt_secret_key_change_this_in_production
+      NODE_ENV: production
+    volumes:
+      - ./backend/uploads:/app/uploads
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongodb
+
+  frontend:
+    build: ./frontend
+    container_name: member-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongodb_data:
